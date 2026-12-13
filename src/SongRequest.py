@@ -241,7 +241,9 @@ def ClearChat():
 def GetDefaultPlaylistSongs():
     global defaultPlaylist
     # songs = youtubeDriver.find_elements(By.CSS_SELECTOR, '.yt-simple-endpoint.style-scope.ytd-playlist-panel-video-renderer')
-    sleep(2)
+    sleep(0.5)
+    youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page
+    sleep(1)
     youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page
     
     WebDriverWait(youtubeDriver, 10).until(EC.presence_of_element_located((By.CLASS_NAME, "ytLockupMetadataViewModelTitle")))
@@ -255,20 +257,20 @@ def GetDefaultPlaylistSongs():
         if 'deos' in e.text and len(e.text.split())<=2:
             playlistSize = int(e.text.split()[0])
             break
-    DebugPrint(f"playlist size:, {playlistSize}")
+    DebugPrint(f"playlist size: {playlistSize}")
 
     currentIndex = 0 #to stop the songs from being added past the limit of the playlist (it was adding random recommended songs at the end)
     for s in songs:
         links.append(CleanYoutubeLink(s.get_attribute('href')))
         currentIndex +=1
 
-        if currentIndex == playlistSize-1:
+        if currentIndex >= playlistSize:
             break
 
     if options['randomOrderDefaultPlaylist']:
         random.shuffle(links)
 
-    print(f'found {len(songs)} songs in default playlist')
+    print(f'found {len(links)} songs in default playlist')
     print('default playlist links:',links)
 
     defaultPlaylist = DefaultPlaylist(links)

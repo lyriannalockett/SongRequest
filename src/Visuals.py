@@ -79,7 +79,7 @@ def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist):
         channelNames = GetRecommendedChannelNames(youtubeDriver)
         # visualDurations = youtubeDriver.find_elements(By.CLASS_NAME, recommVidDuration)
         visualDurations = GetRecommendedVideoDurations(youtubeDriver)
-        
+
         for i, song in enumerate(songs):
             try:
                 #change titles
@@ -114,7 +114,8 @@ def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist):
             
 
     except Exception as e:
-        print('error in visuals - change next songs:', e)
+        # print('error in visuals - change next songs:', e)
+        pass
 
 def CheckVisualChanges(youtubeDriver, songQueue, defaultPlaylist):
     '''Checks if the page has changed by itself to the wrong visuals by checking if the first thumbnail is correct.'''
@@ -173,4 +174,5 @@ def CheckVisualChanges(youtubeDriver, songQueue, defaultPlaylist):
             ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist)
             
     except Exception as e:
-        print('error in visuals - CheckVisualChanges:', e)
+        # print('error in visuals - CheckVisualChanges:', e)
+        pass
