@@ -221,6 +221,8 @@ def GetOptions():
 
         options['skipCooldown'] = int(options['skipCooldown'])
 
+        print('Got options')
+
 def DebugPrint(txt):
     if options['debugPrints']:
         print(txt)
@@ -277,13 +279,16 @@ def CleanPlaylistLink(url):
     return f'https://www.youtube.com/playlist?list={url}'
 
 def CleanYoutubeLink(url):
+    url = url.split('v=',1)[1] #get everything after the v=
     url = url.split('&', 1)[0].replace(' ͏', '') #remove everything after the & and clear invisible unicode character
     url = url.split(' ')[0]
+    
     #get video id
     if 'youtu.be' in url:
         url = url.split('?', 1)[0]#remove everything after the ?
         url = url.split('youtu.be/')[1]
-        url = f'https://www.youtube.com/watch?v={url}'
+
+    url = f'https://www.youtube.com/watch?v={url}'
         
     url = url.encode("ascii", "ignore").decode("ascii")
     return url
@@ -1186,6 +1191,9 @@ def MediaKey(event):
     elif event.name == options['volumeDownKey']:
         VolumeDown()
 
+    elif event.name == options['refreshOptions']:
+        GetOptions()
+
 def GetChatsLoop():
     while True:
         # print('getting chats')
@@ -1228,7 +1236,6 @@ if __name__ == "__main__":
 
 # todo
 # tkinter for options
-# option to update options in real time
 # see m.youtube links
 # moderators deny songs
 # add error log
@@ -1298,3 +1305,4 @@ if __name__ == "__main__":
 # key to pause songs is buggy. it pauses then unpauses.
 # options updater
 # git updater
+# option to update options in real time

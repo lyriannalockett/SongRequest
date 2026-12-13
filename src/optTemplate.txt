@@ -47,3 +47,6 @@ getSongsFromChatHistory=false
 #if you want all songs to be logged into a txt file. The file will not be deleted or rewritten, so make sure to delete it every once in a while so its not huge.
 logSongs=true
 debugPrints=False
+
+#refresh options while song request is open
+refreshOptions=*
