@@ -3,8 +3,8 @@ channelName=TwitchChannelName
 volumeUpKey=+
 volumeDownKey=-
 
-## show chat window
-showChatWindow=false
+## show chat window - starts true because you must log in to send song feedback in the chat. You may set to false after logging in.
+showChatWindow=true
 
 ## send responses like 'song added to queue' in chat
 sendSongFeedbackInChat=true
