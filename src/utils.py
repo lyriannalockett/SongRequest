@@ -21,7 +21,7 @@ def ValidateVideo(duration, options=''):
     else:
         timeLimit = options['songTimeLimit']
 
-    print(type(duration),type(timeLimit))
+    # print(type(duration),type(timeLimit))
     
     if duration > timeLimit:
         return False

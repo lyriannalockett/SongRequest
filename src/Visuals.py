@@ -79,7 +79,7 @@ def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist):
         channelNames = GetRecommendedChannelNames(youtubeDriver)
         # visualDurations = youtubeDriver.find_elements(By.CLASS_NAME, recommVidDuration)
         visualDurations = GetRecommendedVideoDurations(youtubeDriver)
-        print(f'visualDurations: {len(visualDurations)}')
+        
         for i, song in enumerate(songs):
             try:
                 #change titles

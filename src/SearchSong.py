@@ -116,7 +116,7 @@ def SearchSongByText(message):
                 "duration": v.get("lengthText", {}).get("simpleText", "Unknown")
             }
 
-            # print(f'checking song searched: {video["title"]} {video["duration"]}')
+            #print(f'Searched song:{url} {video["title"]} {utils.TimeToSeconds(video["duration"])}')
 
             #checks if video is valid and returns if so
             url = f'https://www.youtube.com/watch?v={video["id"]}'

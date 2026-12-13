@@ -129,7 +129,7 @@ class DefaultPlaylist:
             title, duration = SearchSong(song)
             newSongList.append(title)            
             durations.append(duration)
-            print(f'inspect:{title}\n{utils.ConvertTimeToPretty(duration)}')
+            # print(f'inspect:{title}\n{utils.ConvertTimeToPretty(duration)}')
 
         return newSongList, urls, durations
 
@@ -241,7 +241,7 @@ def ClearChat():
 def GetDefaultPlaylistSongs():
     global defaultPlaylist
     # songs = youtubeDriver.find_elements(By.CSS_SELECTOR, '.yt-simple-endpoint.style-scope.ytd-playlist-panel-video-renderer')
-    sleep(0.3)
+    sleep(2)
     youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page
     
     WebDriverWait(youtubeDriver, 10).until(EC.presence_of_element_located((By.CLASS_NAME, "ytLockupMetadataViewModelTitle")))
@@ -648,6 +648,7 @@ def NextSong(force=False):
             song = songQueue[0]
             songQueue.pop(0)
             PlaySong(song)
+            PrintQueue()
         else: #no song in queue, play default playlist
             PlayDefaultPlaylist()
 
@@ -863,73 +864,77 @@ def AddSong(song, username):
     title = ''
     duration = 0
 
-    #get song
-    if 'youtube.com' in song or 'youtu.be' in song:
-        url = CleanYoutubeLink(song)    
-    else:
-        url, title, duration = SearchSongByText(song)
-        if url is False:
-            SendChats(f'@{username}, could not find song.')
-            return
+    try:
+        #get song
+        if 'youtube.com' in song or 'youtu.be' in song:
+            url = CleanYoutubeLink(song)    
+        else:
+            url, title, duration = SearchSongByText(song)
+            if url is False:
+                SendChats(f'@{username}, could not find song.')
+                return
 
-    #doesnt add if already in queue
-    for q in songQueue:
-        DebugPrint(f'----comparing----- \n|{url}| and \n|{q.url}|\n---------')
-        if url == q.url:
-            SendChats(f'@{username}, {q.title} not added. Song already in queue.')
-            return
-    
-    #old
-    # #opens the link in a new tab to grab title and duration
-    # if not 'blank' in youtubeDriver.title:
-    #     youtubeDriver.switch_to.new_window('tab') #open new tab
-    # # try:
-    # youtubeDriver.get(url) #open song link
-
-    # opens the link to grab title and duration
-    # ytHelperDriver.get(url)
-
-    #get title
-    # title = WebDriverWait(youtubeDriver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, "yt-formatted-string.style-scope.ytd-watch-metadata"))).text
-    # for tries in range(0,20):
-    #     title = ytHelperDriver.title.removesuffix(" - YouTube")
-    #     if not 'youtube.com' in title:
-    #         break
-    #     sleep(0.3)
-    # print(f'title: {title}')
-
-    # #get duration
-    # duration = GetPlayingSongDuration(ytHelperDriver)
-    if not title or not duration:
-        title, duration = SearchSong(url, username)
-
-    #doesnt add if song is too long
-    if not utils.ValidateVideo(duration, options):
-        SendChats(f'@{username}, this song is too long to be added. The limit is {utils.ConvertTimeToPretty(options["songTimeLimit"])}')
-        lastDisallowedSong = Song(url, title, username, duration)
-    else:
-        queueTime = GetQueueTime()
-        DebugPrint(f'duration: {duration}')        
-        DebugPrint(f'name: {username}')        
-        DebugPrint(f'url: {url}')
+        #doesnt add if already in queue
+        for q in songQueue:
+            DebugPrint(f'----comparing----- \n|{url}| and \n|{q.url}|\n---------')
+            if url == q.url:
+                SendChats(f'@{username}, {q.title} not added. Song already in queue.')
+                return
         
-        # youtubeDriver.close()
-        # youtubeDriver.switch_to.window(songTab)
+        #old
+        # #opens the link in a new tab to grab title and duration
+        # if not 'blank' in youtubeDriver.title:
+        #     youtubeDriver.switch_to.new_window('tab') #open new tab
+        # # try:
+        # youtubeDriver.get(url) #open song link
 
-        newSong = Song(url, title, username, duration)
-        songQueue.append(newSong)
-        
-        SendChats(f'@{username}, added {title} to song queue, in position #{len(songQueue)}. Playing in ~{queueTime}.')
-        
-        DebugPrint(f'Added {title} to song queue')
+        # opens the link to grab title and duration
+        # ytHelperDriver.get(url)
 
-        # ytHelperDriver.get('https://www.youtube.com')
-        # except Exception as e:        
-        #     print(e)
-        #     if youtubeDriver.current_window_handle == newTab:
-        #         youtubeDriver.close()
-        #         youtubeDriver.switch_to.window(songTab)
-        #     SendChats(f'@{username} failed to add your song')
+        #get title
+        # title = WebDriverWait(youtubeDriver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, "yt-formatted-string.style-scope.ytd-watch-metadata"))).text
+        # for tries in range(0,20):
+        #     title = ytHelperDriver.title.removesuffix(" - YouTube")
+        #     if not 'youtube.com' in title:
+        #         break
+        #     sleep(0.3)
+        # print(f'title: {title}')
+
+        # #get duration
+        # duration = GetPlayingSongDuration(ytHelperDriver)
+        if not title or not duration:
+            title, duration = SearchSong(url, username)
+
+        #doesnt add if song is too long
+        if not utils.ValidateVideo(duration, options):
+            SendChats(f'@{username}, this song is too long to be added. The limit is {utils.ConvertTimeToPretty(options["songTimeLimit"])}')
+            lastDisallowedSong = Song(url, title, username, duration)
+        else:
+            queueTime = GetQueueTime()
+            DebugPrint(f'duration: {duration}')        
+            DebugPrint(f'name: {username}')        
+            DebugPrint(f'url: {url}')
+            
+            # youtubeDriver.close()
+            # youtubeDriver.switch_to.window(songTab)
+
+            newSong = Song(url, title, username, duration)
+            songQueue.append(newSong)
+            
+            SendChats(f'@{username}, added {title} to song queue, in position #{len(songQueue)}. Playing in ~{queueTime}.')
+            
+            DebugPrint(f'Added {title} to song queue')
+
+            # ytHelperDriver.get('https://www.youtube.com')
+            # except Exception as e:        
+            #     print(e)
+            #     if youtubeDriver.current_window_handle == newTab:
+            #         youtubeDriver.close()
+            #         youtubeDriver.switch_to.window(songTab)
+            #     SendChats(f'@{username} failed to add your song')
+    except Exception as e:
+        print(f'Error in AddSong(): {e}')
+        SendChats(f'@{username}, there was an error adding the song. Try requesting with the link if you used search.')
 
     UpdateQueueVisuals()
 
@@ -1069,14 +1074,15 @@ def AllowSong(username):
     UpdateQueueVisuals()
 
 def PrintQueue():
+    print('\n\nQueue:')
     if len(songQueue) == 0:
-        DebugPrint('There are no songs in queue.')
+        print('There are no songs in queue.')
         return
 
     songs = ''
     for index, song in enumerate(songQueue):
-        songs += f'{index+1} {song.title}\n'
-    DebugPrint(songs)
+        songs += f'{index+1} {song.title} - {song.username}\n'
+    print(songs)
 
 def SendQueue():
     if len(songQueue) == 0:
@@ -1236,24 +1242,16 @@ if __name__ == "__main__":
 
 # todo
 # tkinter for options
-# see m.youtube links
 # moderators deny songs
 # add error log
 # tags blacklist
 # #### make sure its only music
-# stopped getting the songs after a few hours. 
-# got a random song from outside the playlist
 
 #bugs
-# time to next song is a day the first time. - inspect GetPlayingSongDuration durlist: ['']
-# check error in HasMusicNotEnded() maximum recursion depth exceeded
-
-# randomly replays song indefinitely -> ended = false, playing = true so it replays. make it rely on duration too 
-
+# got a random song from outside the playlist
 
 #testing
 # make sure song plays
-# check if it doesnt reread comments twice or error out wrongly
 
 #improvements
 # save song id instead of full link
@@ -1306,3 +1304,4 @@ if __name__ == "__main__":
 # options updater
 # git updater
 # option to update options in real time
+# see m.youtube links
