@@ -1,0 +1,49 @@
+channelName=TwitchChannelName
+##keybinds
+volumeUpKey=+
+volumeDownKey=-
+
+## show chat window
+showChatWindow=false
+
+## send responses like 'song added to queue' in chat
+sendSongFeedbackInChat=true
+
+## default playlist options
+defaultPlaylist=https://www.youtube.com/watch?v=nIPgx1b02gM&list=PLm90DCMQmtllXOq2mgCM8gVtil4ixm_Zc
+randomOrderDefaultPlaylist=true
+
+## maximum length a song can be, in minutes
+songTimeLimit=6:30
+
+##normal chat commands
+requestSongCommand=!sr
+cancelSongCommand=!cancel
+getCurrentSongName=!song
+
+## admin options
+canModeratorsUseAdminCommands=true
+canVIPsUseAdminComands=false
+allowSongSkippingWithChat=true
+allowModsToPrintQueue=true
+modsCanAllowBlockedSongs=true
+allowVolumeChangingWithChat=true
+
+## admin chat commands
+chatSkipSongCommand=!skip
+prioritizeSong=!prioritize
+allowSong=!allowsong
+chatPauseSongCommand=!pause
+chatPlaySongCommand=!play
+chatVolumeUpCommand=!volumeup
+chatVolumeDownCommand=!volumedown
+#seconds to wait until the next song can be skipped, separated by person. So if two people type skip at the same time, it only skips once. But if the same person who skipped once types skip again, the command works while its on cooldown.
+skipCooldown=10
+
+## behaviour
+
+# if the program should read and run commands from chat history, instead of only waiting for new commands
+getSongsFromChatHistory=false
+#if you want all songs to be logged into a txt file. The file will not be deleted or rewritten, so make sure to delete it every once in a while so its not huge.
+logSongs=true
+debugPrints=False
