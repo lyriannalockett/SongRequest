@@ -47,6 +47,7 @@ def SearchSong(url, username=''):
     # print(f'\n{video_id}\n')
     # print('type data', (type(data)), data)
     videoDetails = data.get('videoDetails')
+    # print(f'\nvideo details: {videoDetails}')
     if videoDetails:
         title = videoDetails.get('title')
         duration = int(videoDetails.get('lengthSeconds'))
@@ -119,7 +120,7 @@ def SearchSongByText(message):
 
             #checks if video is valid and returns if so
             url = f'https://www.youtube.com/watch?v={video["id"]}'
-            return url
+            return url, video["title"], utils.TimeToSeconds(video["duration"])
     return False
 
 

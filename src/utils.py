@@ -134,4 +134,4 @@ def ConvertTimeToPretty(timeSeconds, short=False):
         if seconds >= 2 or seconds == 0:
             timeResult +='s'
 
-    return
+    return timeResult

@@ -341,14 +341,6 @@ def GetChats():
                         # song = messageCommand.split(' ', 1)[1]
                         song = commandArguments
                         print('----requesting song', song)
-
-                        if 'youtube.com' in song or 'youtu.be' in song:
-                            song = CleanYoutubeLink(song)
-                        else:
-                            song = SearchSongByText(song)
-                            if song is False:
-                                SendChats(f'@{username}, could not find song.')
-                                return
                                 
                         AddSong(song, username)
                         PrintQueue()
@@ -861,8 +853,20 @@ def CheckScroll():
     if hasScrolled:
         UpdateQueueVisuals()
 
-def AddSong(url, username):
+def AddSong(song, username):
     global lastDisallowedSong
+    title = ''
+    duration = 0
+
+    #get song
+    if 'youtube.com' in song or 'youtu.be' in song:
+        url = CleanYoutubeLink(song)    
+    else:
+        url, title, duration = SearchSongByText(song)
+        if url is False:
+            SendChats(f'@{username}, could not find song.')
+            return
+
     #doesnt add if already in queue
     for q in songQueue:
         DebugPrint(f'----comparing----- \n|{url}| and \n|{q.url}|\n---------')
@@ -891,8 +895,8 @@ def AddSong(url, username):
 
     # #get duration
     # duration = GetPlayingSongDuration(ytHelperDriver)
-
-    title, duration = SearchSong(url, username)
+    if not title or not duration:
+        title, duration = SearchSong(url, username)
 
     #doesnt add if song is too long
     if not utils.ValidateVideo(duration, options):
@@ -1223,7 +1227,6 @@ if __name__ == "__main__":
     Main()
 
 # todo
-# git updater
 # tkinter for options
 # option to update options in real time
 # see m.youtube links
@@ -1294,3 +1297,4 @@ if __name__ == "__main__":
 # change the duration of the song on the right side
 # key to pause songs is buggy. it pauses then unpauses.
 # options updater
+# git updater
