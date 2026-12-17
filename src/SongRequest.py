@@ -378,7 +378,7 @@ def GetChats():
                         if commandArguments:
                             increment = int(commandArguments)
                         else:
-                            increment = 5
+                            increment = 3
                         if canUserDoHigherCommand(userBadges):
                             VolumeUp(increment)
 
@@ -387,7 +387,7 @@ def GetChats():
                         if commandArguments:
                             increment = int(commandArguments)
                         else:
-                            increment = 5
+                            increment = 3
                         if canUserDoHigherCommand(userBadges):
                             VolumeDown(increment)
 
@@ -417,7 +417,8 @@ def GetChats():
                     elif messageCommand.startswith(options['prioritizeSong']):
                         print('----prioritize song')
                         # song = messageCommand.split(' ', 1)[1]
-                        PrioritizeSong(commandArguments, username)
+                        if options['allowSongPrioritizingWithChat'] and canUserDoHigherCommand(userBadges):
+                            PrioritizeSong(commandArguments, username)
                     elif messageCommand.startswith(options['allowSong']):
                         if canUserDoHigherCommand(userBadges):
                             AllowSong(username)
@@ -1243,6 +1244,16 @@ if __name__ == "__main__":
     Main()
 
 # todo
+#queue not printing, it sends in the next message
+#test cooldown, see if works
+### go back in song
+# add song increment to options. make it 3
+# shorts appearing and fucking up the queue visualization
+#skipping forever - just ckicked too many times. change to while true
+#queue not showing who requested/being offset somehow. try getting the full video thing then getting the things inside them
+#skipping forever - change keys back to while because if they are pressed a lot, the commands run as many times as pressed.
+
+
 # tkinter for options
 # moderators deny songs
 # add error log
@@ -1307,3 +1318,4 @@ if __name__ == "__main__":
 # git updater
 # option to update options in real time
 # see m.youtube links
+#prioritize song option
