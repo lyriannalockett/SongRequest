@@ -354,8 +354,7 @@ def GetChats():
 
                     elif messageCommand == options['chatSkipSongCommand']:
                         DebugPrint('----skip song')
-                        if options['allowSongSkippingWithChat']:
-                            if canUserDoHigherCommand(userBadges):
+                        if options['allowSongSkippingWithChat'] and canUserDoHigherCommand(userBadges):
                                 print('Skipping song.')
                                 CheckAndSkipSong(username)
                             # else:
@@ -363,13 +362,13 @@ def GetChats():
 
                     elif messageCommand == options['chatPauseSongCommand']:
                         DebugPrint('----pause song')
-                        if canUserDoHigherCommand(userBadges):
+                        if options['allowSongPausingWithChat'] and canUserDoHigherCommand(userBadges):
                             print('Pausing song.')
                             Pause()
 
                     elif messageCommand == options['chatPlaySongCommand']:
                         DebugPrint('----play song')
-                        if canUserDoHigherCommand(userBadges):
+                        if options['allowSongPlayingWithChat'] and canUserDoHigherCommand(userBadges):
                             print('Playing song.')
                             Play('Chat play song command')
 
@@ -379,7 +378,7 @@ def GetChats():
                             increment = int(commandArguments)
                         else:
                             increment = 3
-                        if canUserDoHigherCommand(userBadges):
+                        if options['allowVolumeChangingWithChat'] and canUserDoHigherCommand(userBadges):
                             VolumeUp(increment)
 
                     elif messageCommand.startswith(options['chatVolumeDownCommand']):
@@ -388,7 +387,7 @@ def GetChats():
                             increment = int(commandArguments)
                         else:
                             increment = 3
-                        if canUserDoHigherCommand(userBadges):
+                        if options['allowVolumeChangingWithChat'] and canUserDoHigherCommand(userBadges):
                             VolumeDown(increment)
 
                     elif messageCommand.startswith(options['cancelSongCommand']):
@@ -407,7 +406,7 @@ def GetChats():
 
                     elif messageCommand.startswith('!queue'):
                         print('----song queue')
-                        if canUserDoHigherCommand(userBadges):
+                        if options['allowModsToPrintQueue'] and canUserDoHigherCommand(userBadges):
                             SendQueue()
 
                     elif messageCommand.startswith(options['getCurrentSongName']):
@@ -419,7 +418,7 @@ def GetChats():
                         # song = messageCommand.split(' ', 1)[1]
                         if options['allowSongPrioritizingWithChat'] and canUserDoHigherCommand(userBadges):
                             PrioritizeSong(commandArguments, username)
-                    elif messageCommand.startswith(options['allowSong']):
+                    elif options['modsCanAllowBlockedSongs'] and messageCommand.startswith(options['allowSong']):
                         if canUserDoHigherCommand(userBadges):
                             AllowSong(username)
                     else:
@@ -1082,20 +1081,21 @@ def PrintQueue():
         print('There are no songs in queue.')
         return
 
-    songs = ''
-    for index, song in enumerate(songQueue):
-        songs += f'{index+1} {song.title} - {song.username}\n'
-    print(songs)
+    try:
+        songs = ''
+        for index, song in enumerate(songQueue):
+            songs += f'{index+1} {song.title} - {song.username}\n'
+        print(songs)
+    except Exception as e:
+        print(f'Errpr in PrintQueue: {e}')
 
 def SendQueue():
     if len(songQueue) == 0:
         SendChats('There are no songs in queue.')
         return
 
-    songs = ''
     for index, song in enumerate(songQueue):
-        songs += f'{index+1} {song.title} ({song.GetReadableDuration()})\n'
-    SendChats(songs)
+        SendChats(f'{index+1} {song.title} ({song.GetReadableDuration()})')
 
 def GetQueueTime(returnInSeconds = False):
     timeSeconds = 0

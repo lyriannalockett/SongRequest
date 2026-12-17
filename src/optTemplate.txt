@@ -28,6 +28,9 @@ allowSongSkippingWithChat=true
 allowModsToPrintQueue=true
 modsCanAllowBlockedSongs=true
 allowVolumeChangingWithChat=true
+allowSongPrioritizingWithChat=true
+allowSongPausingWithChat=true
+allowSongPlayingWithChat=true
 
 ## admin chat commands
 chatSkipSongCommand=!skip
