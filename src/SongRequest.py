@@ -784,7 +784,7 @@ def TogglePauseSong():
 
 def UpdateQueueVisuals():
     DebugPrint('updating visuals')
-    threading.Thread(target=Visuals.ChangeNextSongs, args=(youtubeDriver, songQueue, defaultPlaylist)).start()
+    threading.Thread(target=Visuals.ChangeNextSongs, args=(youtubeDriver, songQueue, defaultPlaylist, currentSong)).start()
 
 def CheckAndSkipSong(username):
     global lastSkip
@@ -1226,7 +1226,7 @@ def GetChatsLoop():
 def CheckVisualsLoop():
     '''checks if the visuals on the right need to be updated'''
     while True:
-        Visuals.CheckVisualChanges(youtubeDriver, songQueue, defaultPlaylist)
+        Visuals.CheckVisualChanges(youtubeDriver, songQueue, defaultPlaylist, currentSong)
         CheckScroll()        
         sleep(3)
 
@@ -1259,9 +1259,6 @@ if __name__ == "__main__":
 
 # todo
 ### go back in song
-# add volume increment to options. make it 3
-# shorts appearing and fucking up the queue visualization
-#queue not showing who requested/being offset somehow. try getting the full video thing then getting the things inside them
 
 
 # tkinter for options
@@ -1332,3 +1329,6 @@ if __name__ == "__main__":
 #queue not printing, it sends in the next message
 #cooldown not ending
 #skipping forever - just ckicked too many times
+# add volume increment to options. make it 3
+# shorts appearing and messing with the queue visualization
+#queue not showing who requested/being offset somehow. try getting the full video thing then getting the things inside them
