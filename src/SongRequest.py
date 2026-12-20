@@ -787,21 +787,20 @@ def CheckAndSkipSong(username):
         lastSkipperName = lastSkip[0]
         lastSkipTime = lastSkip[1]
 
-        timeDifference = lastSkipTime-currentTime
-        
+        timeDifference = currentTime - lastSkipTime
         #cooldown is over
         if timeDifference.total_seconds() > options['skipCooldown']:
-            lastSkip = [username, currentTime]
             SkipSong()
+            lastSkip = [username, datetime.now()] #gets datetime again because the skipping takes time.
         #cooldown not over but same person skipped again
         elif username == lastSkipperName:
-            lastSkip = [username, currentTime]
             SkipSong()
+            lastSkip = [username, datetime.now()]
         else:
             print("Cannot skip song, currently on cooldown.")
     else: #first skip
-        lastSkip = [username, currentTime]
         SkipSong()
+        lastSkip = [username, datetime.now()]
 
 def SkipSong(announce = True):
     # #go to the last second of the video
@@ -1244,8 +1243,6 @@ if __name__ == "__main__":
     Main()
 
 # todo
-#queue not printing, it sends in the next message
-#test cooldown, see if works
 ### go back in song
 # add song increment to options. make it 3
 # shorts appearing and fucking up the queue visualization
@@ -1319,3 +1316,5 @@ if __name__ == "__main__":
 # option to update options in real time
 # see m.youtube links
 #prioritize song option
+#queue not printing, it sends in the next message
+#cooldown not ending
