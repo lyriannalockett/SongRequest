@@ -31,18 +31,21 @@ defaultSongVolume = 0
 
 songQueue = []
 
-global chatDriver, youtubeDriver, ytHelperDriver, currentSong, isSongPaused, currentSongTime, lastSkip, isSkipping, lastDisallowedSong, lastScrollPosition, isSongBroken
+global chatDriver, youtubeDriver, ytHelperDriver
+global currentSong, isSongPaused, currentSongTime, lastSkip, isSkipping, isSongBroken
+global songHistory, lastDisallowedSong, lastScrollPosition
 chatDriver = ''
 youtubeDriver = ''
 ytHelperDriver = '' #used for getting the info for the song requested (title, duration, etc.) and searching for songs.
 currentSong = ''
 isSongPaused = False
 currentSongTime = 0
-lastSkip = [] #saved as [nameOfSkipper, timeOfLastSkip]
 isSkipping = False # to not skip multiple times if the button is spammed
+lastSkip = [] #saved as [nameOfSkipper, timeOfLastSkip]
+isSongBroken = False
+songHistory = []
 lastDisallowedSong = '' #saves the last song that was not allowed, in case the mods will allow it.
 lastScrollPosition = 0
-isSongBroken = False
 
 global chatTextBox, chatEnterButton
 chatTextBox = ''
@@ -222,6 +225,7 @@ def GetOptions():
 
         options['skipCooldown'] = int(options['skipCooldown'])
         options['volumeIncrement'] = int(options['volumeIncrement'])
+        options['songHistoryLimit'] = int(options['songHistoryLimit'])
 
         print('Got options')
 
@@ -361,6 +365,13 @@ def GetChats():
                                 CheckAndSkipSong(username)
                             # else:
                             #     SendChats(f'@{username}, you do not have permission to skip songs.')
+
+                    elif messageCommand == options['chatGoBackSongCommand']:
+                        DebugPrint('----going back song')
+                        
+                        if options['allowGoingBackSongWithChat'] and canUserDoHigherCommand(userBadges):
+                            print('Going back to previous song.')
+                            GoBackSong()
 
                     elif messageCommand == options['chatPauseSongCommand']:
                         DebugPrint('----pause song')
@@ -633,22 +644,58 @@ def PlayDefaultPlaylist():
     PlayPlaylist()
     defaultPlaylist.isPlaying = True
 
-def NextSong(force=False):
+def AddCurrentSongToHistory():
+    '''Append a Song to history. Must be Song class.'''
+    global songHistory
+
+    songHistory.append(currentSong)
+
+    #removes oldest song if it goes over the limit
+    if len(songHistory) > options['songHistoryLimit']:
+        songHistory.pop(0)
+
+def GoBackSong():
+    global songQeueue, songHistory
+
+    if len(songHistory) <= 0:
+        print('There are no songs to go back to.')
+        return
+    
+    #adds past song to queue
+    songQueue.insert(0, songHistory[-1])
+    
+    #removes song from history
+    songHistory.pop(-1)
+
+    # adds current song back to queue
+    songQueue.insert(1, currentSong)
+
+    #skips current song
+    SkipSong(announce=False, goingBack=True)
+
+def NextSong(force = False, goingBack = False):
     global defaultPlaylist, skipCurrentSong, isSongPaused, isSongBroken, isSkipping
     # print(f'is music playing: {HasMusicNotEnded()}')
     DebugPrint(f'isSongPaused {isSongPaused}')
 
     if not force:
-        if not IsVideoOpen(): #if is not in the youtube video playing page, return.
+        #if is not in the youtube video playing page, return.
+        if not IsVideoOpen():
             sleep(1)
             return
-        if isSkipping: #if it is currently skipping a song, return.
+        #if it is currently skipping a song, return.
+        if isSkipping:
             sleep(1)
             return
 
     #if song has ended, go to next song
     if not HasMusicNotEnded() or force or isSongBroken:
+        #saves song that just finished to the history.
+        if not isSongBroken and not goingBack:
+            AddCurrentSongToHistory()
+
         isSongBroken = False
+
         #if there is a song in queue
         DebugPrint(f'len(songQueue) {len(songQueue)}')
         if len(songQueue) > 0:
@@ -660,8 +707,6 @@ def NextSong(force=False):
             PrintQueue()
         else: #no song in queue, play default playlist
             PlayDefaultPlaylist()
-
-        UpdateQueueVisuals()
 
         # if not isSongPaused:
         #     Play()
@@ -809,7 +854,7 @@ def CheckAndSkipSong(username):
         SkipSong()
         lastSkip = [username, datetime.now()]
 
-def SkipSong(announce = True):
+def SkipSong(announce = True, goingBack=False):
     global isSkipping
     # #go to the last second of the video
     # youtubeDriver.execute_script("""
@@ -821,7 +866,7 @@ def SkipSong(announce = True):
 
     isSkipping = True
     try:
-        NextSong(force=True)
+        NextSong(force=True, goingBack=goingBack)
     finally:
         isSkipping = False
 
@@ -1075,7 +1120,7 @@ def PrioritizeSong(song, username):
         songQueue.pop(songIndex)
         newQueue += songQueue
         songQueue = newQueue
-
+        
         SendChats(f'@{username}, song {songName} has been moved to the top of the queue.')
         UpdateQueueVisuals()
     else:
@@ -1206,7 +1251,10 @@ def MediaKey(event):
     elif event.name == "next track":
         if not isSkipping:
             threading.Thread(target=SkipSong,args=(False,)).start()
-        # SkipSong(False)
+
+    elif event.name == "previous track":        
+        if not isSkipping:
+            GoBackSong()
 
     elif event.name == options['volumeUpKey']:
         VolumeUp()

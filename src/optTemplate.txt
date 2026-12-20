@@ -25,6 +25,7 @@ getCurrentSongName=!song
 canModeratorsUseAdminCommands=true
 canVIPsUseAdminComands=false
 allowSongSkippingWithChat=true
+allowGoingBackSongWithChat=true
 allowModsToPrintQueue=true
 modsCanAllowBlockedSongs=true
 allowVolumeChangingWithChat=true
@@ -34,6 +35,7 @@ allowSongPlayingWithChat=true
 
 ## admin chat commands
 chatSkipSongCommand=!skip
+chatGoBackSongCommand=!goback
 prioritizeSong=!prioritize
 allowSong=!allowsong
 chatPauseSongCommand=!pause
@@ -41,9 +43,11 @@ chatPlaySongCommand=!play
 chatVolumeUpCommand=!volumeup
 chatVolumeDownCommand=!volumedown
 #seconds to wait until the next song can be skipped, separated by person. So if two people type skip at the same time, it only skips once. But if the same person who skipped once types skip again, the command works while its on cooldown.
-skipCooldown=10
+skipCooldown=5
 #how much volume to increase or decrease with chat command. It is always 1 in keyboard.
 volumeIncrement=3
+#how many songs you can go backwards to
+songHistoryLimit=10
 
 ## behaviour
 

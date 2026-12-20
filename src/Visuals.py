@@ -121,7 +121,8 @@ def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist, currentSong):
                 youtubeDriver.execute_script("arguments[0].textContent = arguments[1];", visualDurations[i], utils.ConvertTimeToPretty(durations[i], short=True))
                 
             except Exception as e:
-                print(f'error in Visuals.ChangeNextSongs(), for i, song in enumerate(songs), {e}')
+                # print(f'error in Visuals.ChangeNextSongs(), for i, song in enumerate(songs), {e}')
+                pass
         #made the rest of the stuff blank
         for i in range(len(songs), len(songs)+5):
             try:
@@ -131,7 +132,7 @@ def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist, currentSong):
             except Exception as e:
                 print(f'error in Visuals.ChangeNextSongs(), for i in range(len(songs), len(songs)+5):, {e}')
     except Exception as e:
-        print('error in visuals - change next songs:', e)
+        # print('error in visuals - change next songs:', e)
         pass
 
 def CheckVisualChanges(youtubeDriver, songQueue, defaultPlaylist, currentSong):
