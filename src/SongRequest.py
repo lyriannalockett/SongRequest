@@ -31,7 +31,7 @@ defaultSongVolume = 0
 
 songQueue = []
 
-global chatDriver, youtubeDriver, ytHelperDriver, currentSong, isSongPaused, currentSongTime, lastSkip, lastDisallowedSong, lastScrollPosition, isSongBroken
+global chatDriver, youtubeDriver, ytHelperDriver, currentSong, isSongPaused, currentSongTime, lastSkip, isSkipping, lastDisallowedSong, lastScrollPosition, isSongBroken
 chatDriver = ''
 youtubeDriver = ''
 ytHelperDriver = '' #used for getting the info for the song requested (title, duration, etc.) and searching for songs.
@@ -39,6 +39,7 @@ currentSong = ''
 isSongPaused = False
 currentSongTime = 0
 lastSkip = [] #saved as [nameOfSkipper, timeOfLastSkip]
+isSkipping = False # to not skip multiple times if the button is spammed
 lastDisallowedSong = '' #saves the last song that was not allowed, in case the mods will allow it.
 lastScrollPosition = 0
 isSongBroken = False
@@ -632,12 +633,17 @@ def PlayDefaultPlaylist():
     defaultPlaylist.isPlaying = True
 
 def NextSong(force=False):
-    global defaultPlaylist, skipCurrentSong, isSongPaused, isSongBroken
+    global defaultPlaylist, skipCurrentSong, isSongPaused, isSongBroken, isSkipping
     # print(f'is music playing: {HasMusicNotEnded()}')
+    DebugPrint(f'isSongPaused {isSongPaused}')
 
-    if not IsVideoOpen() and not force:
-        sleep(1)
-        return
+    if not force:
+        if not IsVideoOpen(): #if is not in the youtube video playing page, return.
+            sleep(1)
+            return
+        if isSkipping: #if it is currently skipping a song, return.
+            sleep(1)
+            return
 
     #if song has ended, go to next song
     if not HasMusicNotEnded() or force or isSongBroken:
@@ -803,6 +809,7 @@ def CheckAndSkipSong(username):
         lastSkip = [username, datetime.now()]
 
 def SkipSong(announce = True):
+    global isSkipping
     # #go to the last second of the video
     # youtubeDriver.execute_script("""
     # const video = document.querySelector('video');
@@ -811,7 +818,11 @@ def SkipSong(announce = True):
     if announce:
         SendChats(f'Skipping song: {currentSong.title}')
 
-    NextSong(force=True)
+    isSkipping = True
+    try:
+        NextSong(force=True)
+    finally:
+        isSkipping = False
 
 def VolumeUp(increment=1):
     increment /= 100
@@ -1184,6 +1195,7 @@ def OldMain():
     ytHelperDriver.quit()
 
 def MediaKey(event):
+    global isSkipping
     if event.event_type != keyboard.KEY_DOWN:
         return
 
@@ -1191,7 +1203,9 @@ def MediaKey(event):
         TogglePauseSong()
 
     elif event.name == "next track":
-        SkipSong(False)
+        if not isSkipping:
+            threading.Thread(target=SkipSong,args=(False,)).start()
+        # SkipSong(False)
 
     elif event.name == options['volumeUpKey']:
         VolumeUp()
@@ -1227,8 +1241,8 @@ def Main():
 
     keyboard.hook(MediaKey)
 
-    print('Song request ready.\n')
     PlayDefaultPlaylist()
+    print('Song request ready.\n')
     
     #chat reading and visual updates thread
     threading.Thread(target=GetChatsLoop).start()
@@ -1244,11 +1258,9 @@ if __name__ == "__main__":
 
 # todo
 ### go back in song
-# add song increment to options. make it 3
+# add volume increment to options. make it 3
 # shorts appearing and fucking up the queue visualization
-#skipping forever - just ckicked too many times. change to while true
 #queue not showing who requested/being offset somehow. try getting the full video thing then getting the things inside them
-#skipping forever - change keys back to while because if they are pressed a lot, the commands run as many times as pressed.
 
 
 # tkinter for options
@@ -1318,3 +1330,4 @@ if __name__ == "__main__":
 #prioritize song option
 #queue not printing, it sends in the next message
 #cooldown not ending
+#skipping forever - just ckicked too many times
