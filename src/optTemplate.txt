@@ -42,6 +42,8 @@ chatVolumeUpCommand=!volumeup
 chatVolumeDownCommand=!volumedown
 #seconds to wait until the next song can be skipped, separated by person. So if two people type skip at the same time, it only skips once. But if the same person who skipped once types skip again, the command works while its on cooldown.
 skipCooldown=10
+#how much volume to increase or decrease with chat command. It is always 1 in keyboard.
+volumeIncrement=3
 
 ## behaviour
 

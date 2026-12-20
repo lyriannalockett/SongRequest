@@ -221,6 +221,7 @@ def GetOptions():
         options['songTimeLimit'] = utils.TimeToSeconds(options['songTimeLimit'])
 
         options['skipCooldown'] = int(options['skipCooldown'])
+        options['volumeIncrement'] = int(options['volumeIncrement'])
 
         print('Got options')
 
@@ -378,7 +379,7 @@ def GetChats():
                         if commandArguments:
                             increment = int(commandArguments)
                         else:
-                            increment = 3
+                            increment = options['volumeIncrement']
                         if options['allowVolumeChangingWithChat'] and canUserDoHigherCommand(userBadges):
                             VolumeUp(increment)
 
@@ -387,7 +388,7 @@ def GetChats():
                         if commandArguments:
                             increment = int(commandArguments)
                         else:
-                            increment = 3
+                            increment = options['volumeIncrement']
                         if options['allowVolumeChangingWithChat'] and canUserDoHigherCommand(userBadges):
                             VolumeDown(increment)
 
