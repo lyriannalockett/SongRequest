@@ -277,7 +277,7 @@ def GetDefaultPlaylistSongs():
         random.shuffle(links)
 
     print(f'found {len(links)} songs in default playlist')
-    print('default playlist links:',links)
+    DebugPrint('default playlist links:',links)
 
     defaultPlaylist = DefaultPlaylist(links)
 
@@ -748,7 +748,6 @@ def PlaySong(song):
         LogPlayedSong()
 
         sleep(0.5)
-        Visuals.WriteWhoRequested(youtubeDriver, currentSong)
     except Exception as e:
         print(f'Error in PlaySong() {e}')
 
@@ -1306,17 +1305,12 @@ if __name__ == "__main__":
     Main()
 
 # todo
-### go back in song
-
 
 # tkinter for options
 # moderators deny songs
 # add error log
 # tags blacklist
 # #### make sure its only music
-
-#bugs
-# got a random song from outside the playlist
 
 #testing
 # make sure song plays
@@ -1380,3 +1374,4 @@ if __name__ == "__main__":
 # add volume increment to options. make it 3
 # shorts appearing and messing with the queue visualization
 #queue not showing who requested/being offset somehow. try getting the full video thing then getting the things inside them
+## go back in song

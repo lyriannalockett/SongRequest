@@ -1,4 +1,5 @@
 from selenium.webdriver.common.by import By
+from time import sleep
 import utils
 
 recommVidBlock = '.ytd-item-section-renderer.lockup.ytLockupViewModelWrapper' # the video wrapper to get the other fields from.
@@ -22,8 +23,10 @@ def WriteWhoRequested(youtubeDriver, currentSong):
             searchBox.click()
             searchBox.send_keys(f'Requested by {currentSong.username}')
         youtubeDriver.execute_script("document.activeElement.blur()") # unselects the textbox because that can get annoying
+        return True
     except:
         print('Could not find text box to type who requested it')
+        return False
 
 def GetRecommendedChannelNames(youtubeDriver, recommendedVideos):
     channelNames = []
@@ -57,9 +60,11 @@ def GetRecommendedVideoDurations(youtubeDriver):
     return durs
 
 
-def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist, currentSong):    
-
-    WriteWhoRequested(youtubeDriver, currentSong)
+def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist, currentSong):
+    for tries in range(0,5):
+        if WriteWhoRequested(youtubeDriver, currentSong):
+            break
+        sleep(1)
 
     try:
         #get next songs from queue
@@ -130,7 +135,8 @@ def ChangeNextSongs(youtubeDriver, songQueue, defaultPlaylist, currentSong):
                 youtubeDriver.execute_script('arguments[0].src = arguments[1];', thumbnails[i], '')
                 youtubeDriver.execute_script("arguments[0].textContent = arguments[1]; ", channelNames[i], '')
             except Exception as e:
-                print(f'error in Visuals.ChangeNextSongs(), for i in range(len(songs), len(songs)+5):, {e}')
+                # print(f'error in Visuals.ChangeNextSongs(), for i in range(len(songs), len(songs)+5):, {e}')
+                pass
     except Exception as e:
         # print('error in visuals - change next songs:', e)
         pass
