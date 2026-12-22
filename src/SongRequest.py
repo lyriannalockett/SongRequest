@@ -277,7 +277,7 @@ def GetDefaultPlaylistSongs():
         random.shuffle(links)
 
     print(f'found {len(links)} songs in default playlist')
-    DebugPrint('default playlist links:',links)
+    DebugPrint(f'default playlist links:{links}')
 
     defaultPlaylist = DefaultPlaylist(links)
 
