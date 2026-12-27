@@ -316,7 +316,8 @@ def CleanPlaylistLink(url):
     return f'https://www.youtube.com/playlist?list={url}'
 
 def CleanYoutubeLink(url):
-    url = url.split('v=',1)[1] #get everything after the v=
+    if 'v=' in url:
+        url = url.split('v=',1)[1] #get everything after the v=
     url = url.split('&', 1)[0].replace(' ͏', '') #remove everything after the & and clear invisible unicode character
     url = url.split(' ')[0]
     
@@ -953,7 +954,7 @@ def AddSong(song, username):
     try:
         #get song
         if 'youtube.com' in song or 'youtu.be' in song:
-            url = CleanYoutubeLink(song)    
+            url = CleanYoutubeLink(song)
         else:
             url, title, duration = SearchSongByText(song)
             if url is False:
