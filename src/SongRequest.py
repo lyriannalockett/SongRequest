@@ -418,20 +418,20 @@ def GetChats():
                     elif messageCommand.startswith(options['chatVolumeUpCommand']):
                         print('----volume up')
                         if commandArguments:
-                            increment = int(commandArguments)
+                            increment = commandArguments
                         else:
                             increment = options['volumeIncrement']
                         if options['allowVolumeChangingWithChat'] and canUserDoHigherCommand(userBadges):
-                            VolumeUp(increment)
+                            VolumeUp(int(increment))
 
                     elif messageCommand.startswith(options['chatVolumeDownCommand']):
                         print('----volume down')
                         if commandArguments:
-                            increment = int(commandArguments)
+                            increment = commandArguments
                         else:
                             increment = options['volumeIncrement']
                         if options['allowVolumeChangingWithChat'] and canUserDoHigherCommand(userBadges):
-                            VolumeDown(increment)
+                            VolumeDown(int(increment))
 
                     elif messageCommand.startswith(options['cancelSongCommand']):
                         print('----cancel song')
