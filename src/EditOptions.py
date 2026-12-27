@@ -1,7 +1,9 @@
 import tkinter as tk
 from tkinter import font
+import UpdateOptions
 
-global window
+global window, saved
+saved = False
 window = tk.Tk()
 window.title('Song Request Options')
 
@@ -13,20 +15,49 @@ fontSize = 10
 labelFont = font.Font(family='TkDefaultFont', size=fontSize)
 titleFont = font.Font(family='TkDefaultFont', size=fontSize, weight='bold')
 
-global options
-options = {}
+#organized by:
+# ###titles
+# ##tooltips/explanations
+# #option name - more readable
+# options
+
+global titles, tooltips, names, order
+titles = []
+tooltips = []
+names = []
+order = [] #where to get the next line from to show in the window: titles, tooltips, or options
+
+global options, newOPtions, newOptionsBools
+options = {} #options gotten from the txt file
+newOptions = {} #options edited in this code (saved here as tkinter vars), to be saved or tossed away when clicking the buttons.
+newOptionsBools = {} #same as the above, but for bools instead.
 
 def GetOptions():
-    global options
+    global options, order
     with open('options.txt', 'r') as optionsTxt:
         lines = optionsTxt.readlines()
 
     for line in lines:
             line = line.strip()
             line = line.replace(' ', '')
+
+            #options
             if '=' in line:
                 comm, key = line.split('=', 1)
                 options[comm] = key
+                order.append('option')
+            #titles
+            elif line.startswith('###'):
+                titles.append(line.replace('#', ''))
+                order.append('title')
+            #tooltips
+            elif line.startswith('##'):
+                tooltips.append(line.replace('#', ''))
+                order.append('tooltip')
+            #names
+            elif line.startswith('#'):
+                names.append(line.replace('#', ''))
+                order.append('name')
 
     #bools
     for key, option in options.items():
@@ -61,26 +92,54 @@ def SkipLine():
     entryLabel = tk.Label(window, text=' ')
     entryLabel.grid(row=GetNextRow(),column=Column(0))
 
-def AddEntry(txt, defaultValue = ''):
-    global row
+def AddEntry(txt, optionName):
+    global row, options, newOptions
     entryLabel = tk.Label(window, text=txt, font=labelFont)
     entryLabel.grid(sticky='e', row=GetNextRow(),column=Column(0))
 
-    default = tk.StringVar(value=defaultValue)
+    default = tk.StringVar(value=options[optionName])
+    newOptions[optionName] = default
     entry = tk.Entry(window, textvariable=default)
     entry.grid(row=row,column=Column(1))
 
-def AddCheckButton(txt, defaultValue=0):
-    var = tk.IntVar(value=defaultValue)
+def AddVariableName(txt):
+    global row, options, newOptions
+    entryLabel = tk.Label(window, text=txt, font=labelFont)
+    entryLabel.grid(sticky='e', row=GetNextRow(),column=Column(0))
+
+def AddEntryWithoutName(optionName):
+    global row, options, newOptions
+    default = tk.StringVar(value=options[optionName])
+    newOptions[optionName] = default
+    entry = tk.Entry(window, textvariable=default)
+    entry.grid(row=row,column=Column(1))
+
+def AddCheckButton(txt, optionName):
+    global newOptionsBools
+    var = tk.IntVar(value=options[optionName])
+    print(var)
     checkLabel = tk.Label(window, text=txt, font=labelFont)
     checkLabel.grid(sticky='e', row=GetNextRow(), column=Column(0))
 
-    check = tk.Checkbutton(window, variable=var, onvalue=1, offvalue=0, command=OnCheckButtonUpdate)
+    check = tk.Checkbutton(window, variable=var, onvalue=1, offvalue=0)
     check.var = var
-    if defaultValue:
+    if var.get():
         check.select()
     check.grid(sticky='W', row=row, column=Column(1))
+    
+    newOptionsBools[optionName] = var
 
+def AddCheckButtonWithoutName(optionName):
+    global newOptionsBools
+    var = tk.IntVar(value=options[optionName])
+
+    check = tk.Checkbutton(window, variable=var, onvalue=1, offvalue=0)
+    check.var = var
+    if var.get():
+        check.select()
+    check.grid(sticky='W', row=row, column=Column(1))
+    
+    newOptionsBools[optionName] = var
 
 def AddTitle(txt, skipLine = True):
     if skipLine:
@@ -88,94 +147,164 @@ def AddTitle(txt, skipLine = True):
     title = tk.Label(window, text=txt, font=titleFont)
     title.grid(sticky='e', row=GetNextRow(), column=Column(0))
 
-def OnCheckButtonUpdate():
-    print(f'Checkbox clicked {var.get()}')
-    value = var.get()
-    if value:        
-        print(f'Checkbox clicked {var.get()}')
-    else:
-        print('Unclicked')
+def Popup(message):
+    popupWindow = tk.Toplevel()
+
+    w = 200 # width for the Tk root
+    h = 60 # height for the Tk root
+
+    # get screen width and height
+    ws = popupWindow.winfo_screenwidth() # width of the screen
+    hs = popupWindow.winfo_screenheight() # height of the screen
+
+    # calculate x and y coordinates for the Tk root window
+    x = (ws/2) - (w/2)
+    y = (hs/2) - (h/2)
+
+    # set the dimensions of the screen 
+    # and where it is placed
+    popupWindow.geometry('%dx%d+%d+%d' % (w, h, x, y))
+
+    popup = tk.Label(popupWindow, text=message)
+    popup.pack()
+
+    ok = tk.Button(popupWindow, text='Ok', command=popupWindow.destroy)
+    ok.pack()
+
+def ClosingPopup():
+    global window
+    if saved:
+        window.destroy()
+    else: #if not saved, ask if want to save
+        popupWindow = tk.Toplevel()
+
+        w = 100 # width for the Tk root
+        h = 60 # height for the Tk root
+
+        # get screen width and height
+        ws = popupWindow.winfo_screenwidth() # width of the screen
+        hs = popupWindow.winfo_screenheight() # height of the screen
+
+        # calculate x and y coordinates for the Tk root window
+        x = (ws/2) - (w/2)
+        y = (hs/2) - (h/2)
+
+        # set the dimensions of the screen 
+        # and where it is placed
+        popupWindow.geometry('%dx%d+%d+%d' % (w, h, x, y))
+
+        popup = tk.Label(popupWindow, text='Save changes?')
+        popup.grid(row=0, column=0)
+
+        yes = tk.Button(popupWindow, text='  Yes  ', command=SaveAndExit)
+        yes.grid(row=1, column=0)
+
+        no = tk.Button(popupWindow, text='  No  ', command=Cancel)
+        no.grid(row=1, column=1)
 
 def Save():
-    print('Stuff saved! (not really yet.)')
+    global options, newOptions, saved
+    with open('options.txt', 'w') as optFile:
+        for optName in options.keys():
+            #saves text entries
+            if optName in newOptions:
+                optFile.write(f'{optName}={newOptions[optName].get()}\n')
+            elif optName in newOptionsBools: #saves bools
+                opt = 'true' if newOptionsBools[optName].get() == 1 else 'false'
+                optFile.write(f'{optName}={opt}\n')            
+            else: #saves whatever was not saved above
+                optFile.write(f'{optName}={options[optName]}\n')
+
+    UpdateOptions.UpdateOptions()
+    saved = True
+    Popup(f'Saved successfully.')
+
+def SaveAndExit():
+    global window
+    Save()
+    window.destroy()
 
 def Cancel():
-    print('Changes cancelled. (not really yet.)')
+    global window
+    window.destroy()
 
 def UndoAll():
-    print('Changes undone. (not really yet.)')
+    global window, row, column
+    window.destroy()
+    window = tk.Tk()
+    window.title('Song Request Options')
+
+    row = 0
+    column = 0
+
+    Main()
+    print('Changes undone.')
 
 def Main():
     global options
     GetOptions()
 
     AddTitle('Channel', skipLine=False)
-    AddEntry('Channel name:', options['channelName'])
-    AddCheckButton('Show chat window:', options['showChatWindow'])
-    AddCheckButton('Send song feedback in chat:', options['sendSongFeedbackInChat'])
+    AddEntry('Channel name:', 'channelName')
+    AddCheckButton('Show chat window:', 'showChatWindow')
+    AddCheckButton('Send song feedback in chat:', 'sendSongFeedbackInChat')
 
     #keybinds
     AddTitle('Keybinds')
-    AddEntry('Volume up key:', options['volumeUpKey'])
-    AddEntry('Volume down key:', options['volumeDownKey'])
-    AddEntry('Refresh options key:', options['refreshOptions'])
+    AddEntry('Volume up key:', 'volumeUpKey')
+    AddEntry('Volume down key:', 'volumeDownKey')
+    AddEntry('Refresh options key:', 'refreshOptions')
 
     #default playlist
     AddTitle('Default Playlist')
 
-    AddEntry('Default Playlist Link:', options['defaultPlaylist'])
-    AddCheckButton('Randomize playlist:', options['randomOrderDefaultPlaylist'])
+    AddEntry('Default Playlist Link:', 'defaultPlaylist')
+    AddCheckButton('Randomize playlist:', 'randomOrderDefaultPlaylist')
 
-    AddEntry('Song time limit:', options['songTimeLimit'])
+    AddEntry('Song time limit:', 'songTimeLimit')
 
     #normal chat commands
     AddTitle('Normal Chat Commands')
-    AddEntry('Request song:', options['requestSongCommand'])
-    AddEntry('Cancel song:', options['cancelSongCommand'])
-    AddEntry('Get current song name:', options['getCurrentSongName'])
+    AddEntry('Request song:', 'requestSongCommand')
+    AddEntry('Cancel song:', 'cancelSongCommand')
+    AddEntry('Get current song name:', 'getCurrentSongName')
 
     #behaviour
     AddTitle('Behaviour')
-    AddCheckButton('Get songs from chat history:', options['getSongsFromChatHistory'])
-    AddCheckButton('Log played songs:', options['logSongs'])
-    AddCheckButton('Debug prints:', options['debugPrints'])
+    AddCheckButton('Get songs from chat history:', 'getSongsFromChatHistory')
+    AddCheckButton('Log played songs:', 'logSongs')
+    AddCheckButton('Debug prints:', 'debugPrints')
 
     NextColumn()
 
     #admin options
     AddTitle('Admin Options', skipLine=False)
-    AddCheckButton('Can Mods use admin commands?', options['canModeratorsUseAdminCommands'])
-    AddCheckButton('Can VIPs use admin commands?', options['canVIPsUseAdminComands'])
-    AddCheckButton('Allow song skipping with chat:', options['allowSongSkippingWithChat'])
-    AddCheckButton('Allow going back song with chat:', options['allowGoingBackSongWithChat'])
-    AddCheckButton('Allow sending queue to chat:', options['allowModsToPrintQueue'])
-    AddCheckButton('Allow accepting rejected songs', options['modsCanAllowBlockedSongs'])
-    AddCheckButton('Allow volume changing with chat', options['allowVolumeChangingWithChat'])
-    AddCheckButton('Allow prioritizing song with chat', options['allowSongPrioritizingWithChat'])
-    AddCheckButton('Allow pausing song with chat', options['allowSongPausingWithChat'])
-    AddCheckButton('Allow unpausing song with chat', options['allowSongPlayingWithChat'])
+    AddCheckButton('Can Mods use admin commands?', 'canModeratorsUseAdminCommands')
+    AddCheckButton('Can VIPs use admin commands?', 'canVIPsUseAdminComands')
+    AddCheckButton('Allow song skipping with chat:', 'allowSongSkippingWithChat')
+    AddCheckButton('Allow going back song with chat:', 'allowGoingBackSongWithChat')
+    AddCheckButton('Allow sending queue to chat:', 'allowModsToPrintQueue')
+    AddCheckButton('Allow accepting rejected songs', 'modsCanAllowBlockedSongs')
+    AddCheckButton('Allow volume changing with chat', 'allowVolumeChangingWithChat')
+    AddCheckButton('Allow prioritizing song with chat', 'allowSongPrioritizingWithChat')
+    AddCheckButton('Allow pausing song with chat', 'allowSongPausingWithChat')
+    AddCheckButton('Allow unpausing song with chat', 'allowSongPlayingWithChat')
 
     #admin chat commands
     AddTitle('Admin Chat Commands')
-    AddEntry('Skip song:', options['chatSkipSongCommand'])
-    AddEntry('Go back to previous song:', options['chatGoBackSongCommand'])
-    AddEntry('Prioritize song:', options['prioritizeSong'])
-    AddEntry('Allow denied song:', options['allowSong'])
-    AddEntry('Pause:', options['chatPauseSongCommand'])
-    AddEntry('Play/Unpause:', options['chatPlaySongCommand'])
-    AddEntry('Volume up:', options['chatVolumeUpCommand'])
-    AddEntry('Volume down:', options['chatVolumeDownCommand'])
-    AddEntry('Volume change strength:', options['volumeIncrement'])
-    AddEntry('Song skipping cooldown:', options['skipCooldown'])
-    AddEntry('Song history limit:', options['songHistoryLimit'])
+    AddEntry('Skip song:', 'chatSkipSongCommand')
+    AddEntry('Go back to previous song:', 'chatGoBackSongCommand')
+    AddEntry('Prioritize song:', 'prioritizeSong')
+    AddEntry('Allow denied song:', 'allowSong')
+    AddEntry('Pause:', 'chatPauseSongCommand')
+    AddEntry('Play/Unpause:', 'chatPlaySongCommand')
+    AddEntry('Volume up:', 'chatVolumeUpCommand')
+    AddEntry('Volume down:', 'chatVolumeDownCommand')
+    AddEntry('Volume change strength:', 'volumeIncrement')
+    AddEntry('Song skipping cooldown:', 'skipCooldown')
+    AddEntry('Song history limit:', 'songHistoryLimit')
 
     SkipLine()
-
-
-
-
-
-
 
     #add popup to save when closing app
 
@@ -191,7 +320,62 @@ def Main():
     saveButton = tk.Button(window, text='Save', command=Save)
     saveButton.grid(row=row,column=Column(2))
 
+    window.protocol("WM_DELETE_WINDOW", ClosingPopup)
+
+    window.mainloop()
+
+def MainTwo():
+    global titles, tooltips, names, order, options
+    GetOptions()
+
+    currentTitle = 0
+    currentTooltip = 0
+    currentOption = 0
+    currentName = 0
+
+    #transforms the titles and options into lists for adding by index
+    optKeys = options.keys()
+    optValues = options.values()
+
+    for line in order:
+        if line == 'title':
+            AddTitle(titles[currentTitle])
+            currentTitle += 1
+
+        elif line == 'tooltip':
+            pass
+
+        elif line == 'option':
+            #if text option
+            opt = optValues[currentOption]
+            if isinstance(opt, str):
+                AddEntryWithoutName(opt)
+                currentOption += 1
+            #if bool option
+            elif isinstance(opt, bool):
+                AddCheckButtonWithoutName(opt)
+                currentOption += 1
+
+        if line == 'name':
+            AddVariableName(names[currentName])
+            print(f'added name {names[currentName]}')
+            currentName += 1
+
+    #buttons
+    SkipLine()
+    cancelButton = tk.Button(window, text='Cancel',command=Cancel)
+    cancelButton.grid(sticky='e', row=GetNextRow(5),column=Column(0))
+
+    cancelButton = tk.Button(window, text='Undo All Changes',command=UndoAll)
+    cancelButton.grid(row=row,column=Column(1))
+
+    saveButton = tk.Button(window, text='Save', command=Save)
+    saveButton.grid(row=row,column=Column(2))
+
+    window.protocol("WM_DELETE_WINDOW", ClosingPopup)
+
     window.mainloop()
 
 if __name__ == "__main__":
     Main()
+    # MainTwo()
