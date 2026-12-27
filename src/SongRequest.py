@@ -244,7 +244,7 @@ def ClearChat():
 
     DebugPrint('cleared chats')
 
-def GetDefaultPlaylistSongs():
+def OldGetDefaultPlaylistSongs():
     global defaultPlaylist
     # songs = youtubeDriver.find_elements(By.CSS_SELECTOR, '.yt-simple-endpoint.style-scope.ytd-playlist-panel-video-renderer')
     sleep(0.5)
@@ -277,6 +277,35 @@ def GetDefaultPlaylistSongs():
         random.shuffle(links)
 
     print(f'found {len(links)} songs in default playlist')
+    DebugPrint(f'default playlist links:{links}')
+
+    defaultPlaylist = DefaultPlaylist(links)
+
+def GetDefaultPlaylistSongs():
+    global defaultPlaylist
+
+    sleep(2)
+    youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page
+    sleep(1)
+    youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page    
+
+    songsBox = youtubeDriver.find_element(By.CLASS_NAME, 'ytItemSectionRendererHost')
+
+    songsTag = songsBox.find_elements(By.TAG_NAME, 'a')
+    links = []
+    for song in songsTag:
+        link = song.get_attribute('href')
+        if 'watch?v=' in link:
+            clean = link.split('&', 1)[0]
+            if clean not in links:
+                links.append(clean)
+
+    DebugPrint(f"playlist size: {len(links)}")
+
+    if options['randomOrderDefaultPlaylist']:
+        random.shuffle(links)
+
+    print(f'Found {len(links)} songs in default playlist')
     DebugPrint(f'default playlist links:{links}')
 
     defaultPlaylist = DefaultPlaylist(links)
