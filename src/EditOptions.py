@@ -11,6 +11,7 @@ global row, column #saves the current row and column
 row = 0
 column = 0
 
+global fontSize, labelFont, titleFont
 fontSize = 10
 labelFont = font.Font(family='TkDefaultFont', size=fontSize)
 titleFont = font.Font(family='TkDefaultFont', size=fontSize, weight='bold')
@@ -229,10 +230,15 @@ def Cancel():
     window.destroy()
 
 def UndoAll():
-    global window, row, column
+    global window, row, columng, fontSize, labelFont, titleFont
     window.destroy()
+    
     window = tk.Tk()
     window.title('Song Request Options')
+    
+    fontSize = 10
+    labelFont = font.Font(family='TkDefaultFont', size=fontSize)
+    titleFont = font.Font(family='TkDefaultFont', size=fontSize, weight='bold')
 
     row = 0
     column = 0
