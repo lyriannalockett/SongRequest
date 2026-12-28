@@ -310,39 +310,59 @@ def OldGetDefaultPlaylistSongsV2():
 
     defaultPlaylist = DefaultPlaylist(links)
 
+def SaveDefaultPlaylistToFile(links):
+    '''saves all the songs gotten this time, in case the code to get them stops working'''
+    with open('LastPlaylistLinks.txt', 'w') as txt:
+        newTxt = []
+        for link in links:
+            newTxt.append(f'{link}\n')
+        txt.writelines(newTxt)
+
+    DebugPrint('Saved playlist to txt file.')
+
 def GetDefaultPlaylistSongs():
     global defaultPlaylist, defaultPlaylistLink
 
-    sleep(2)
-    youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page
-    sleep(1)
-    youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page    
+    try:
+        sleep(2)
+        youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page
+        sleep(1)
+        youtubeDriver.find_element(By.TAG_NAME, 'body').send_keys(Keys.END) # scroll to the end of the page    
 
-    #get every link on the page
-    allLinks = youtubeDriver.find_elements(By.TAG_NAME, 'a')
+        #get every link on the page (Necessary to avoid problems with UI changes)
+        allLinks = youtubeDriver.find_elements(By.TAG_NAME, 'a')
 
-    defaultPlaylistId = defaultPlaylistLink.split('list=',1)[1]
-    DebugPrint(f'defaultPlaylistId = {defaultPlaylistId}')
+        defaultPlaylistId = defaultPlaylistLink.split('list=',1)[1]
+        DebugPrint(f'defaultPlaylistId = {defaultPlaylistId}')
 
-    # songsTag = songsBox.find_elements(By.TAG_NAME, 'a')
-    songLinks = []
-    for song in allLinks:
-        link = song.get_attribute('href')
-        if link is not None:
-            if defaultPlaylistId in link and 'watch?v=' in link:
-                clean = link.split('&', 1)[0]
-                if clean not in songLinks:
-                    songLinks.append(clean)
+        # songsTag = songsBox.find_elements(By.TAG_NAME, 'a')
+        songLinks = []
+        for song in allLinks:
+            link = song.get_attribute('href')
+            if link is not None:
+                if defaultPlaylistId in link and 'watch?v=' in link:
+                    clean = link.split('&', 1)[0]
+                    if clean not in songLinks:
+                        songLinks.append(clean)
 
-    DebugPrint(f"playlist size: {len(songLinks)}")
+        DebugPrint(f"playlist size: {len(songLinks)}")
 
-    if options['randomOrderDefaultPlaylist']:
-        random.shuffle(songLinks)
+        if options['randomOrderDefaultPlaylist']:
+            random.shuffle(songLinks)
 
-    print(f'Found {len(songLinks)} songs in default playlist')
-    DebugPrint(f'default playlist links:{songLinks}')
+        print(f'Found {len(songLinks)} songs in default playlist')
+        DebugPrint(f'default playlist links:{songLinks}')
 
-    defaultPlaylist = DefaultPlaylist(songLinks)
+        defaultPlaylist = DefaultPlaylist(songLinks)
+        
+        SaveDefaultPlaylistToFile(songLinks)
+    except Exception as e:
+        print(f'Error getting default playlist. Using last playlist saved.\n{e}\n')
+        with open('LastPlaylistLinks.txt', 'r') as txt:
+            songs = txt.read().split('\n')
+            songs.pop(-1) #gets rid of empty value
+            print(f'Got {len(songs)} default songs from backup: {songs}\n')
+            defaultPlaylist = DefaultPlaylist(songs)
 
 def CleanPlaylistLink(url):
     url = url.split('list=')[1]
